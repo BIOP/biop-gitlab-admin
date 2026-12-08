@@ -276,6 +276,13 @@ class GitLab {
             projectFolderWin = projectFolderWin.substring(1)
             def projectFolderMac = "${projectDataFolder.getAbsolutePath().replace("\\", "/")}"
             projectFolderMac = "smb:"+projectFolderMac
+            
+            def dataFolder = new File(localRepo, "data")
+            def resourcesFolder = new File(localRepo, "resources")
+            def scriptsFolder = new File(localRepo, "scripts")
+			dataFolder.mkdirs()
+			resourcesFolder.mkdirs()
+			scriptsFolder.mkdirs()
 
             def readme = new File(localRepo, "readme.md")
             readme.write "# ${gitlabProject['name']}\n\n"
@@ -290,7 +297,28 @@ class GitLab {
             readme << "```\n\n"
             readme << "$projectFolderMac\n\n"
             readme << "```\n\n"
+			
+			def gitignore = new File(localRepo, ".gitignore")
+			gitignore.write "*.log\n"
+            gitignore << "*.env\n"
+            gitignore << "*.history\n"
+            gitignore << "__pycache__/\n\n"
+            gitignore << "### IntelliJ IDEA ###\n"
+            gitignore << "/target/\n"
+            gitignore << "*.iws\n"
+            gitignore << "*.iml\n"
+            gitignore << "*.ipr\n"
+            gitignore << "*.releaseBackup\n"
+            gitignore << ".idea\n\n"
+            gitignore << "### VS Code ###\n"
+            gitignore << ".vscode/\n"
+            gitignore << "*.vsix\n\n"
+            gitignore << "### Mac OS ###\n"
+            gitignore << ".DS_Store\n\n"
+            gitignore << "### Project ###\n"
+            gitignore << "/data/\n"
 
+			
             execute("cd $localRepo & cd ${gitlabProject['path']}" +
                     "& git init --initial-branch=main" +
                     "& git remote add origin ${gitlabProject['http_url_to_repo']}" +
